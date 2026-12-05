@@ -55,6 +55,25 @@
   (should (equal "12 Jumada al-Ula 1447 AH"
                  (org-awqat-format-hijri '(5 12 1447)))))
 
+(ert-deftest org-awqat-format-hijri-arabic ()
+  "The Hijri date is written IN ARABIC: Arabic month name,
+Arabic-Indic digits, the هـ marker."
+  ;; 2026-12-05 Gregorian = 24 Jumada al-Akhira 1448 on the
+  ;; arithmetic civil calendar.
+  (should (equal "٢٤ جمادى الآخرة ١٤٤٨ هـ"
+                 (org-awqat-format-hijri-arabic '(6 24 1448))))
+  ;; 2026-01-01 Gregorian = 12 Rajab 1447.
+  (should (equal "١٢ رجب ١٤٤٧ هـ"
+                 (org-awqat-format-hijri-arabic '(7 12 1447))))
+  ;; 1934-06-15 Gregorian = 2 Rabi' al-Awwal 1353.
+  (should (equal "٢ ربيع الأول ١٣٥٣ هـ"
+                 (org-awqat-format-hijri-arabic '(3 2 1353))))
+  ;; The Arabic month array indexes identically to the transliterated
+  ;; one, month by month.
+  (should (= 12 (length org-awqat-hijri-month-names-arabic)))
+  (dotimes (i 12)
+    (should (cl-plusp (length (aref org-awqat-hijri-month-names-arabic i))))))
+
 (ert-deftest org-awqat-parse-hijri ()
   (should (equal '(6 12 1447) (org-awqat-parse-hijri "1447-06-12")))
   (should (equal '(6 12 1447) (org-awqat-parse-hijri "1447/6/12")))

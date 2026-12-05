@@ -71,6 +71,43 @@ Uses Emacs' built-in arithmetic Islamic (civil) calendar."
   (let ((m (nth 0 hij)) (d (nth 1 hij)) (y (nth 2 hij)))
     (format "%d %s %d AH" d (aref org-awqat-hijri-month-names (1- m)) y)))
 
+(defconst org-awqat-hijri-month-names-arabic
+  ["محرم" "صفر" "ربيع الأول" "ربيع الآخر"
+   "جمادى الأولى" "جمادى الآخرة" "رجب" "شعبان"
+   "رمضان" "شوال" "ذو القعدة" "ذو الحجة"]
+  "Hijri month names in ARABIC script, index 1 = محرم.
+The same order as `org-awqat-hijri-month-names' (the transliterated
+names), so both arrays index identically.")
+
+(defconst org-awqat--arabic-digits
+  ["٠" "١" "٢" "٣" "٤" "٥" "٦" "٧" "٨" "٩"]
+  "Arabic-Indic digits ٠..٩ (U+0660..U+0669), index = value.")
+
+(defun org-awqat--number-to-arabic (n)
+  "Format the natural number N with Arabic-Indic digits (١٢٣)."
+  (let ((digits (number-to-string n))
+        (out ""))
+    (dotimes (i (length digits))
+      (setq out (concat out
+                        (aref org-awqat--arabic-digits
+                              (- (aref digits i) ?0)))))
+    out))
+
+(defun org-awqat-format-hijri-arabic (hij)
+  "Format Hijri date HIJ (MONTH DAY YEAR) written in ARABIC.
+Returns \"٢٤ جمادى الآخرة ١٤٤٨ هـ\" -- Arabic month name and
+Arabic-Indic digits, the way the Hijri date is written in Arabic
+calendars and correspondence."
+  (let ((m (nth 0 hij)) (d (nth 1 hij)) (y (nth 2 hij)))
+    (format "%s %s %s هـ"
+            (org-awqat--number-to-arabic d)
+            (aref org-awqat-hijri-month-names-arabic (1- m))
+            (org-awqat--number-to-arabic y))))
+
+(defun org-awqat-today-hijri-arabic ()
+  "Today's Hijri date written in Arabic (see `org-awqat-format-hijri-arabic')."
+  (org-awqat-format-hijri-arabic (org-awqat-today-hijri)))
+
 (defun org-awqat-format-hijri-iso (hij)
   "Format Hijri date HIJ (MONTH DAY YEAR) as \"1447-06-12\"."
   (format "%04d-%02d-%02d" (nth 2 hij) (nth 0 hij) (nth 1 hij)))
